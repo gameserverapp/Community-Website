@@ -95,6 +95,40 @@ use GameserverApp\Helpers\SiteHelper;
     $right = [];
 
     if (
+        auth()->check() and
+        !in_array($user->id, auth()->user()->allUserIds()) and
+        SiteHelper::featureEnabled('referrals')
+    ) {
+        try {
+            $referrals = app(\GameserverApp\Api\Client::class)->referrals();
+        } catch (\Throwable $e) {
+            $referrals = null;
+        }
+
+        if (
+            isset($referrals) and
+            is_null($referrals->referred_by ?? null)
+        ) {
+            if (!empty($referrals->can_be_referred)) {
+                $right[] = [
+                    'title' => translate('this_player_referred_me', 'This player referred me'),
+                    'route' => route('user.referrals.claim'),
+                    'post'  => [
+                        'initiator_id' => $user->id
+                    ]
+                ];
+            } else {
+                $right[] = [
+                    'title'    => translate('this_player_referred_me', 'This player referred me'),
+                    'route'    => '#',
+                    'disabled' => true,
+                    'tooltip'  => $referrals->ineligible_reason ?? null
+                ];
+            }
+        }
+    }
+
+    if (
         ! auth()->check() or
         (
             auth()->user()->canSendTokens() and
@@ -178,15 +212,24 @@ use GameserverApp\Helpers\SiteHelper;
             ];
         }
 
-        $right[] = [
-            'title' => 'Subscriptions',
-            'route' => route('subscription.index')
-        ];
+        if (SiteHelper::featureEnabled('referrals')) {
+            $right[] = [
+                'title' => 'Referrals',
+                'route' => route('user.referrals')
+            ];
+        }
 
-        $right[] = [
-            'title' => 'Invoices',
-            'route' => route('user.invoices')
-        ];
+        if(SiteHelper::featureEnabled('supporter_tiers')) {
+            $right[] = [
+                'title' => 'Subscriptions',
+                'route' => route('subscription.index')
+            ];
+
+            $right[] = [
+                'title' => 'Invoices',
+                'route' => route('user.invoices')
+            ];
+        }
 
         $right[] = [
             'title' => 'Settings',

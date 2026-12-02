@@ -149,6 +149,16 @@ Route::group([
             'uses' => 'UserController@kick'
         ]);
 
+        Route::get('/referrals', [
+            'as'   => 'user.referrals',
+            'uses' => 'UserController@referrals'
+        ]);
+
+        Route::post('/referrals/claim', [
+            'as'   => 'user.referrals.claim',
+            'uses' => 'UserController@claimReferral'
+        ]);
+
         Route::get('/confirm_email', [
             'as'   => 'user.confirm_email',
             'uses' => 'UserController@confirmEmail'

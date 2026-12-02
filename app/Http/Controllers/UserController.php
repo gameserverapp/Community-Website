@@ -8,6 +8,7 @@ use GameserverApp\Api\Client;
 use GameserverApp\Api\OAuthApi;
 use GameserverApp\Models\Character;
 use Illuminate\Support\Facades\Cookie;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class UserController extends Controller
 {
@@ -215,6 +216,52 @@ class UserController extends Controller
                 'message' => 'Kick requested'
             ]
         ]);
+    }
+
+    public function referrals()
+    {
+        $referrals = null;
+        $error = null;
+
+        try {
+            $referrals = $this->api->referrals();
+        } catch (ClientException $e) {
+            try {
+                $body = json_decode($e->getResponse()->getBody());
+                $error = $body->message ?? 'Unable to load referrals.';
+            } catch (\Throwable $parseError) {
+                $error = 'Unable to load referrals.';
+            }
+        } catch (\Throwable $e) {
+            $error = 'Unable to load referrals.';
+        }
+
+        return view('pages.v3.user.referrals', [
+            'referrals' => $referrals,
+            'error'     => $error,
+            'user'      => auth()->user(),
+        ]);
+    }
+
+    public function claimReferral(Request $request)
+    {
+        $this->validate($request, [
+            'initiator_id' => 'required|uuid'
+        ]);
+
+        try {
+            $response = $this->api->claimReferral($request->input('initiator_id'));
+        } catch (ClientException $e) {
+            return Client::exceptionToAlert($e);
+        } catch (NotFoundHttpException $e) {
+            return redirectBackWithAlert('Referrer not found.', 'danger');
+        }
+
+        if (isset($response->referral->status) and $response->referral->status === 'pending') {
+            return redirectBackWithAlert('Referral claimed and is pending approval.');
+        }
+
+        return redirectBackWithAlert('Referral claimed!');
     }
 
     public function resendConfirmEmail(Request $request)

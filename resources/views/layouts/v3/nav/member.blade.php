@@ -144,6 +144,14 @@ use GameserverApp\Helpers\SiteHelper;
             </li>
         @endif
 
+        @if(SiteHelper::featureEnabled('referrals'))
+            <li>
+                <a dusk="topnav-referrals" href="{{route('user.referrals')}}" class="{{ GameserverApp\Helpers\RouteHelper::isCurrentRoute('user.referrals') ? 'orange' : '' }}">
+                    Referrals
+                </a>
+            </li>
+        @endif
+
         @if(SiteHelper::featureEnabled('supporter_tiers'))
             <li>
                 <a dusk="topnav-subscriptions" href="{{route('subscription.index')}}" class="{{ GameserverApp\Helpers\RouteHelper::isCurrentRoute('subscription.index') ? 'orange' : '' }}">

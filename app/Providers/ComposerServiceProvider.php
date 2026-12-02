@@ -8,6 +8,7 @@ use GameserverApp\Composers\ModList;
 use GameserverApp\Composers\PanelsDonationTarget;
 use GameserverApp\Composers\PanelsLastDonations;
 use GameserverApp\Composers\PanelsTop5Donors;
+use GameserverApp\Composers\PanelsTop5Referrers;
 use GameserverApp\Composers\PanelsTop5Voters;
 use GameserverApp\Composers\ShopPack;
 use GameserverApp\Composers\SupporterTier;
@@ -58,6 +59,7 @@ class ComposerServiceProvider extends ServiceProvider
             'panels_last_5_fresh_survivors' => PanelsLast5FreshSurvivors::class,
             'panels_top_voters'             => PanelsTop5Voters::class,
             'panels_top_donors'             => PanelsTop5Donors::class,
+            'panels_top_referrers'          => PanelsTop5Referrers::class,
             'panels_last_donations'         => PanelsLastDonations::class,
             'panels_donation_target'        => PanelsDonationTarget::class,
 

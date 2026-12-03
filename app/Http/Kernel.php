@@ -23,6 +23,7 @@ class Kernel extends HttpKernel
      */
     protected $middleware = [
         \Illuminate\Foundation\Http\Middleware\CheckForMaintenanceMode::class,
+        SecurityHeaders::class,
         CheckDomainSettings::class,
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
@@ -44,8 +45,7 @@ class Kernel extends HttpKernel
             \App\Http\Middleware\VerifyCsrfToken::class,
             \Illuminate\Routing\Middleware\SubstituteBindings::class,
             HttpRedirect::class,
-            RuleGate::class,
-            SecurityHeaders::class
+            RuleGate::class
         ],
 
 //        'api' => [

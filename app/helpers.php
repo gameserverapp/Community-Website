@@ -217,3 +217,91 @@ function csp_nonce()
 {
     return app()->bound('csp-nonce') ? app('csp-nonce') : '';
 }
+
+function sanitize_frame_title($title)
+{
+    if (!is_string($title)) {
+        if (is_numeric($title)) {
+            return (string) $title;
+        }
+        return '';
+    }
+
+    $stripped = strip_tags($title, '<div><span><i>');
+
+    if (strpos($stripped, '<') === false) {
+        return $stripped;
+    }
+
+    $allowedTags = ['div', 'span', 'i'];
+    $allowedAttributes = ['class', 'aria-hidden'];
+
+    $prevUseErrors = libxml_use_internal_errors(true);
+
+    try {
+        $dom = new \DOMDocument('1.0', 'UTF-8');
+        $loaded = $dom->loadHTML(
+            '<meta http-equiv="Content-Type" content="text/html; charset=utf-8"><div id="__frame_title_root__">' . $stripped . '</div>',
+            LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+        );
+
+        if (!$loaded) {
+            return e(strip_tags($title));
+        }
+
+        $root = $dom->getElementById('__frame_title_root__');
+
+        if (!$root) {
+            return e(strip_tags($title));
+        }
+
+        $elements = [];
+        foreach ($root->getElementsByTagName('*') as $element) {
+            $elements[] = $element;
+        }
+
+        foreach ($elements as $element) {
+            $tagName = strtolower($element->tagName);
+
+            if (!in_array($tagName, $allowedTags, true)) {
+                while ($element->firstChild) {
+                    $element->parentNode->insertBefore($element->firstChild, $element);
+                }
+                $element->parentNode->removeChild($element);
+                continue;
+            }
+
+            if ($element->hasAttributes()) {
+                $attrNames = [];
+                foreach ($element->attributes as $attr) {
+                    $attrNames[] = $attr->nodeName;
+                }
+
+                foreach ($attrNames as $attrName) {
+                    if (!in_array(strtolower($attrName), $allowedAttributes, true)) {
+                        $element->removeAttribute($attrName);
+                    }
+                }
+            }
+        }
+
+        $output = '';
+        foreach ($root->childNodes as $child) {
+            $output .= $dom->saveHTML($child);
+        }
+
+        return $output;
+    } finally {
+        libxml_clear_errors();
+        libxml_use_internal_errors($prevUseErrors);
+    }
+}
+
+function sanitize_custom_css($css)
+{
+    if (!is_string($css)) {
+        return '';
+    }
+
+    return preg_replace('/<\s*\/\s*style/i', '', $css);
+}

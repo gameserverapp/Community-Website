@@ -23,7 +23,7 @@ $id = 'modal_' . str_random();
                     <button type="button" class="btn btn-default" data-dismiss="modal" dusk="cancel">Cancel</button>
 
                     @isset($confirm_modal['form_id'])
-                        <button type="button" onclick="$('#{{$confirm_modal['form_id']}}').submit();" class="btn btn-warning" dusk="confirm">{!! $title !!}</button>
+                        <button type="button" data-submit-form="{{$confirm_modal['form_id']}}" class="btn btn-warning" dusk="confirm">{!! $title !!}</button>
                     @endisset
                 </div>
             </div>

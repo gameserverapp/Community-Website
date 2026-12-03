@@ -57,8 +57,7 @@
                         @if( count($group->members) > 4 )
                             <tr>
                                 <td colspan="4" class="text-right more">
-                                    <a href="{{route('group.show', $group->id)}}"
-                                       onClick="ga('send', 'event', 'Button', 'click', 'See all online players');">
+                                    <a href="{{route('group.show', $group->id)}}">
                                         See all {{ GameserverApp\Helpers\SiteHelper::groupName()}} members &raquo;
                                     </a>
                                 </td>

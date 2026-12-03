@@ -28,7 +28,7 @@ if($hasButton) {
     <div class="content-wrapper {{implode(' ', $class)}}">
 
         @if($hasLogo)
-            <img src="{{$block['logo']}}" alt="{{$value}}" style="width:auto; height:auto;">
+            <img src="{{ safe_url($block['logo'], '') }}" alt="{{$value}}" style="width:auto; height:auto;">
         @else
             <h1>{{$value}}</h1>
         @endif
@@ -39,7 +39,7 @@ if($hasButton) {
 
         @if($hasButton)
             <div class="button-wrapper">
-                <a href="{{$block['button_url']}}" class="btn btn-theme btn-theme-rock">
+                <a href="{{ safe_url($block['button_url']) }}" class="btn btn-theme btn-theme-rock">
                     <span>{{$block['button_text']}}</span>
                 </a>
             </div>

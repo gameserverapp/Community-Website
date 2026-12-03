@@ -93,17 +93,11 @@ $formId = md5($package->orderUrl());
                         <div class="quantity">
                             <label for="quantity">Quantity:</label>
 
-                            <select name="quantity" class="form-control" onchange="updatePrice()">
+                            <select name="quantity" class="form-control" data-quantity-url="{{route('shop.show', $package->id)}}">
                                 @for($i = 1; $i <= $package->quantity(); $i++)
                                     <option value="{{ $i }}"{{ $i == $selectedQuantity ? ' selected' : '' }}>{{ $i }}</option>
                                 @endfor
                             </select>
-
-                            <script>
-                                function updatePrice() {
-                                    window.location.href = "{{route('shop.show', $package->id)}}?quantity=" + parseInt(document.querySelector('select[name="quantity"]').value);
-                                }
-                            </script>
                         </div>
                     @endif
                 </div>

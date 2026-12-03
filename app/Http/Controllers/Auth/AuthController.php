@@ -134,17 +134,24 @@ class AuthController extends Controller
 
         $url = trim($url);
 
-        if ($url === '' || preg_match('/[\x00-\x1f\x7f]/', $url)) {
+        if ($url === '' || preg_match('/[\x00-\x1f\x7f]/', $url) || strpos($url, '\\') !== false) {
             return '/';
         }
 
-        if (strpos($url, '/') === 0 && strpos($url, '//') !== 0 && strpos($url, '/\\') !== 0) {
+        if (strpos($url, '/') === 0 && strpos($url, '//') !== 0) {
             return $url;
         }
 
         $parts = parse_url($url);
 
-        if ($parts === false || empty($parts['scheme']) || empty($parts['host'])) {
+        if (
+            $parts === false ||
+            empty($parts['scheme']) ||
+            empty($parts['host']) ||
+            isset($parts['user']) ||
+            isset($parts['pass']) ||
+            strpos($parts['host'], '@') !== false
+        ) {
             return '/';
         }
 

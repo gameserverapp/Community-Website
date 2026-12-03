@@ -154,6 +154,53 @@ use GameserverApp\Helpers\SiteHelper;
             ]
         ];
 
+        if (
+            auth()->check() and
+            !in_array($character->user->id, auth()->user()->allUserIds()) and
+            SiteHelper::featureEnabled('referrals')
+        ) {
+            try {
+                $referrals = app(\GameserverApp\Api\Client::class)->referrals();
+            } catch (\Throwable $e) {
+                $referrals = null;
+            }
+
+            if (
+                isset($referrals) and
+                is_null($referrals->referred_by ?? null)
+            ) {
+                if (!empty($referrals->can_be_referred)) {
+                    $dropdown[] = [
+                        'title' => translate('this_player_referred_me', 'This player referred me'),
+                        'route' => route('user.referrals.claim'),
+                        'post'  => [
+                            'initiator_id' => $character->user->id
+                        ]
+                    ];
+                } else {
+                    $dropdown[] = [
+                        'title'    => translate('this_player_referred_me', 'This player referred me'),
+                        'route'    => '#',
+                        'disabled' => true,
+                        'tooltip'  => $referrals->ineligible_reason ?? null
+                    ];
+                }
+            }
+        }
+
+        if(
+            !auth()->check() or
+            (
+                auth()->user()->canSendTokens() and
+                !in_array($character->user->id, auth()->user()->allUserIds())
+            )
+        ) {
+            $dropdown[] = [
+                'title' => 'Send tokens',
+                'route' => route('token.send', $character->user->id)
+            ];
+        }
+
         if(
             !auth()->check() or
             (
@@ -192,19 +239,6 @@ use GameserverApp\Helpers\SiteHelper;
                     ];
                 }
             }
-        }
-
-        if(
-            !auth()->check() or
-            (
-                auth()->user()->canSendTokens() and
-                !in_array($character->user->id, auth()->user()->allUserIds())
-            )
-        ) {
-            $dropdown[] = [
-                'title' => 'Send tokens',
-                'route' => route('token.send', $character->user->id)
-            ];
         }
 
         if($reportRoute = GameserverApp\Helpers\RouteHelper::report()) {

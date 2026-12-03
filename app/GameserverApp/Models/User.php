@@ -113,6 +113,11 @@ class User extends Model implements LinkableInterface, AuthenticatableContract, 
         return $this->donated_amount;
     }
 
+    public function referrals()
+    {
+        return $this->referrals ?? 0;
+    }
+
     public function tokenBalance()
     {
         return $this->tokens;

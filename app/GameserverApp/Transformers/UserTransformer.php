@@ -108,6 +108,12 @@ class UserTransformer extends ModelTransformer implements ModelTransformerInterf
             $data['donated_amount'] = $args->donated_amount;
         }
 
+        if (isset($args->referrals)) {
+            $data['referrals'] = $args->referrals;
+        } elseif (isset($args->referrals_count)) {
+            $data['referrals'] = $args->referrals_count;
+        }
+
         return $data;
     }
 }

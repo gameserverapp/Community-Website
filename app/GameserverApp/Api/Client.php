@@ -45,6 +45,28 @@ class Client
         );
     }
 
+    public function referrals()
+    {
+        return $this->api()->authRequest('get', 'user/me/referrals');
+    }
+
+    public function claimReferral($initiatorId)
+    {
+        $response = $this->api()->authRequest('post', 'user/me/referrals/claim', [
+            'form_params' => [
+                'initiator_id' => $initiatorId
+            ]
+        ]);
+
+        $this->api()->clearCache('get', 'user/me/referrals', [], true);
+
+        if ($response instanceof \Psr\Http\Message\ResponseInterface) {
+            return json_decode($response->getBody());
+        }
+
+        return $response;
+    }
+
     public function submitForm($formId, array $formContent)
     {
         return $this->api()->authRequest('post', 'form/' . $formId, [

@@ -8,6 +8,7 @@ return [
         'timeout' => env('GSA_API_TIMEOUT', 20),
 
         'oauth_base_url' => env('GSA_OAUTH_BASE_URL', 'https://player.gameserverapp.com/api/v1/'),
+        'oauth_revoke_enabled' => env('GSA_OAUTH_REVOKE_ENABLED', true),
     ],
 
     'main_site' => env('main_site', 'https://www.gameserverapp.com'),

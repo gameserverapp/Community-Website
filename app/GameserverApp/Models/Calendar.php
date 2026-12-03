@@ -75,11 +75,11 @@ class Calendar extends Model implements LinkableInterface
     public function displayRelated()
     {
         if($this->related instanceof Server) {
-            return '[Server] ' . $this->related->name();
+            return '[Server] ' . e($this->related->name());
         }
 
         if($this->related instanceof Cluster) {
-            return '[Cluster] ' . $this->related->name();
+            return '[Cluster] ' . e($this->related->name());
         }
     }
 

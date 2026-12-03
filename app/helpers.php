@@ -177,3 +177,43 @@ function graphColorTweak($graphData)
 
     return $graphData;
 }
+
+function safe_url($url, $fallback = '#')
+{
+    if (!is_string($url)) {
+        return $fallback;
+    }
+
+    $url = trim($url);
+
+    if ($url === '' || preg_match('/[\x00-\x1f\x7f]/', $url)) {
+        return $fallback;
+    }
+
+    if (strpos($url, '#') === 0) {
+        return $url;
+    }
+
+    if (strpos($url, '/') === 0 && strpos($url, '//') !== 0 && strpos($url, '/\\') !== 0) {
+        return $url;
+    }
+
+    $parts = parse_url($url);
+
+    if ($parts === false || empty($parts['scheme']) || empty($parts['host'])) {
+        return $fallback;
+    }
+
+    $scheme = strtolower($parts['scheme']);
+
+    if (!in_array($scheme, ['http', 'https'], true)) {
+        return $fallback;
+    }
+
+    return $url;
+}
+
+function csp_nonce()
+{
+    return app()->bound('csp-nonce') ? app('csp-nonce') : '';
+}

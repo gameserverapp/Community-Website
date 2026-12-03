@@ -41,7 +41,7 @@ available CSS styling classes:
 
                 @isset($title)
                     <div class="frame-title">
-                        <h1 class="title">{!! $title !!}</h1>
+                        <h1 class="title">{!! strip_tags($title, '<div><span><i>') !!}</h1>
                     </div>
                 @endisset
 

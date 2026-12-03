@@ -34,14 +34,14 @@
                 @else
                     @if(!empty($subItem['disabled']))
                         <li class="disabled" @if(!empty($subItem['tooltip'])) title="{{ $subItem['tooltip'] }}" @endif>
-                            <a href="javascript:void(0);" onclick="return false;" tabindex="-1" aria-disabled="true">{!! $subItem['title'] !!}</a>
+                            <a href="#" data-disabled-link="1" tabindex="-1" aria-disabled="true">{!! $subItem['title'] !!}</a>
                         </li>
                     @elseif(isset($subItem['post']) && is_array($subItem['post']))
                         <?php
                         $formId = 'nav-post-' . md5($subItem['route'] . serialize($subItem['post']));
                         ?>
                         <li>
-                            <a href="{{ $subItem['route'] }}" onclick="event.preventDefault(); if (this.dataset.submitting) { return; } this.dataset.submitting = '1'; this.parentElement.classList.add('disabled'); document.getElementById('{{ $formId }}').submit();">{!! $subItem['title'] !!}</a>
+                            <a href="{{ $subItem['route'] }}" data-post-form="{{ $formId }}">{!! $subItem['title'] !!}</a>
                             <form id="{{ $formId }}" action="{{ $subItem['route'] }}" method="POST" style="display: none;">
                                 {{ csrf_field() }}
                                 @foreach($subItem['post'] as $key => $value)
@@ -66,14 +66,14 @@
 @else
     @if(!empty($item['disabled']))
         <li class="disabled" @if(!empty($item['tooltip'])) title="{{ $item['tooltip'] }}" @endif>
-            <a href="javascript:void(0);" onclick="return false;" tabindex="-1" aria-disabled="true">{!! $item['title'] !!}</a>
+            <a href="#" data-disabled-link="1" tabindex="-1" aria-disabled="true">{!! $item['title'] !!}</a>
         </li>
     @elseif(isset($item['post']) && is_array($item['post']))
         <?php
         $formId = 'nav-post-' . md5($item['route'] . serialize($item['post']));
         ?>
         <li>
-            <a href="{{ $item['route'] }}" onclick="event.preventDefault(); if (this.dataset.submitting) { return; } this.dataset.submitting = '1'; this.parentElement.classList.add('disabled'); document.getElementById('{{ $formId }}').submit();">{!! $item['title'] !!}</a>
+            <a href="{{ $item['route'] }}" data-post-form="{{ $formId }}">{!! $item['title'] !!}</a>
             <form id="{{ $formId }}" action="{{ $item['route'] }}" method="POST" style="display: none;">
                 {{ csrf_field() }}
                 @foreach($item['post'] as $key => $value)

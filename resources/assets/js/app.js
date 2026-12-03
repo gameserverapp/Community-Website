@@ -453,3 +453,32 @@ function collectionChildFilter() {
         }
     });
 }
+
+$(document).on('click', '[data-disabled-link="1"]', function (event) {
+    event.preventDefault();
+});
+
+$(document).on('click', '[data-post-form]', function (event) {
+    event.preventDefault();
+
+    if (this.dataset.submitting) {
+        return;
+    }
+
+    this.dataset.submitting = '1';
+
+    if (this.parentElement) {
+        this.parentElement.classList.add('disabled');
+    }
+
+    var form = document.getElementById(this.dataset.postForm);
+    if (form) {
+        form.submit();
+    }
+});
+
+$(document).on('change', '[data-auto-submit="1"]', function () {
+    if (this.form) {
+        this.form.submit();
+    }
+});

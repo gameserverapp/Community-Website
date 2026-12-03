@@ -13,7 +13,7 @@
                         @endif
                         <h1 class="title">
                             <a href="{{ route('news.show', [$news->id, $news->slug() ])}}"  itemprop="headline url">
-                                {!! $news->title(40) !!}
+                                {{ $news->title(40) }}
                             </a>
                         </h1>
                     </div>
@@ -23,7 +23,7 @@
                                 <em>{{ $news->date('published_at')->format('d F Y') }}</em> -
                             </time>
                             <span class="description" itemprop="description">
-                                {!! $news->summary() !!}
+                                {{ $news->summary() }}
                             </span>
                         </a>
                     </span>

@@ -12,5 +12,5 @@ if(isset($block['height']) and !empty($block['height'])) {
 ?>
 
 @component('partials.v3.frame', ['class' => 'no-padding img no-bottom-margin', 'type' => 'basic'])
-    <img width="{{$width}}" height="{{$height}}" src="{{$value}}">
+    <img width="{{$width}}" height="{{$height}}" src="{{ safe_url($value, '') }}">
 @endcomponent

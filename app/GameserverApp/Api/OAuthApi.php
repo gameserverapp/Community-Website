@@ -32,16 +32,22 @@ class OAuthApi
         ];
     }
 
-    public static function getAccessTokensWithAuthorizationCode($code)
+    public static function getAccessTokensWithAuthorizationCode($code, $codeVerifier = null)
     {
+        $params = [
+            'grant_type'    => 'authorization_code',
+            'client_id'     => PremiumHostedHelper::clientId(),
+            'client_secret' => PremiumHostedHelper::clientSecret(),
+            'code'          => $code,
+            'redirect'      => PremiumHostedHelper::redirectUrl()
+        ];
+
+        if (!empty($codeVerifier)) {
+            $params['code_verifier'] = $codeVerifier;
+        }
+
         return self::oAuthClient()->post('oauth/token', [
-            'form_params' => [
-                'grant_type'    => 'authorization_code',
-                'client_id'     => PremiumHostedHelper::clientId(),
-                'client_secret' => PremiumHostedHelper::clientSecret(),
-                'code'          => $code,
-                'redirect'      => PremiumHostedHelper::redirectUrl()
-            ],
+            'form_params' => $params,
         ]);
     }
 
@@ -84,7 +90,13 @@ class OAuthApi
         Cookie::queue(
             self::TOKEN_COOKIE_NAME,
             $tokens->access_token,
-            $tokens->expires_in / 60
+            $tokens->expires_in / 60,
+            '/',
+            null,
+            request()->isSecure(),
+            true,
+            false,
+            'lax'
         );
     }
 
@@ -193,7 +205,7 @@ class OAuthApi
                         $cache
                     ) {
                         self::cache()->put($cacheKey, $output, $cache);
-                        self::cache()->put($oldCacheKey, $output, 3600);
+                        self::oldCache()->put($oldCacheKey, $output, 3600);
                     }
 
                     return $output;
@@ -234,10 +246,10 @@ class OAuthApi
         if (
             $method == 'get' and
             $cache and
-            self::cache()->has($oldCacheKey)
+            self::oldCache()->has($oldCacheKey)
         ) {
             Bugsnag::leaveBreadcrumb('Cache hit (old): ' . $oldCacheKey);
-            return self::cache()->get($oldCacheKey);
+            return self::oldCache()->get($oldCacheKey);
         } else {
             abort(429);
         }
@@ -264,8 +276,22 @@ class OAuthApi
 
     public static function logout()
     {
+        if (config('gameserverapp.connection.oauth_revoke_enabled', false) && self::hasAuthCookies()) {
+            try {
+                self::oAuthClient()->post('oauth/revoke', [
+                    'form_params' => [
+                        'token'         => Cookie::get(self::TOKEN_COOKIE_NAME),
+                        'client_id'     => PremiumHostedHelper::clientId(),
+                        'client_secret' => PremiumHostedHelper::clientSecret(),
+                    ],
+                ]);
+            } catch (Throwable $e) {
+                Bugsnag::notifyException($e);
+            }
+        }
+
         Cookie::queue(
-            Cookie::forget(OAuthApi::TOKEN_COOKIE_NAME)
+            Cookie::forget(OAuthApi::TOKEN_COOKIE_NAME, '/', null)
         );
     }
 
@@ -329,6 +355,11 @@ class OAuthApi
     private static function cache()
     {
         return app(CacheManager::class)->tags(self::tags());
+    }
+
+    private static function oldCache()
+    {
+        return app(CacheManager::class)->tags(self::tags() . ':old');
     }
 
     private static function domain()

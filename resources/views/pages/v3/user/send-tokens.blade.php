@@ -12,7 +12,7 @@
     <div class="row">
         <div class="col-md-8 center-block">
 
-            @component('partials.v3.frame', ['title' => e($title), 'type' => 'basic'])
+            @component('partials.v3.frame', ['title' => $title, 'type' => 'basic'])
                 <form method="post" action="{{route('token.send-submit', $user->id)}}">
                     {{csrf_field()}}
 

@@ -22,7 +22,7 @@
                 <div class="col-md-4 col-xs-4">
 
                     @if($block['filters']['labels'])
-                        <select onchange="if (this.value) window.location.href=this.value">
+                        <select data-navigate-on-change="1">
                             <option value="?search={{request()->get('search')}}">No filter</option>
 
                             @foreach($block['filters']['labels'] as $uuid => $name)

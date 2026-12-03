@@ -212,7 +212,7 @@
                     </button>
                 </div>
 
-                <script>
+                <script nonce="{{ csp_nonce() }}">
                     $(document).ready(function() {
                         $('#issueCode').click(function() {
                             var $button = $(this);

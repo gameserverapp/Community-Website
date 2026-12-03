@@ -102,7 +102,7 @@ if($item->hasLabel()) {
                     $selectedQuantity = request()->query('quantity', 1);
                     ?>
 
-                    <select name="quantity" class="form-control" onchange="updatePrice(this, '{{route('shop.show', $item->id)}}')">
+                    <select name="quantity" class="form-control" data-quantity-url="{{route('shop.show', $item->id)}}">
                         @for($i = 1; $i <= $item->quantity(); $i++)
                             <option value="{{ $i }}"{{ $i == $selectedQuantity ? ' selected' : '' }}>{{ $i }}</option>
                         @endfor

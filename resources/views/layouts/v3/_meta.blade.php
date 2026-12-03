@@ -5,10 +5,10 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 
-<link rel="shortcut icon" type="image/png" href="{{GameserverApp\Helpers\SiteHelper::favicon()}}"/>
+<link rel="shortcut icon" type="image/png" href="{{ safe_url(GameserverApp\Helpers\SiteHelper::favicon(), '') }}"/>
 <link rel="apple-touch-icon" href="/img/shortcut-icon.png">
 <meta name="apple-mobile-web-app-title" content="{{GameserverApp\Helpers\SiteHelper::name()}}">
-<meta property="og:image" content="{{GameserverApp\Helpers\SiteHelper::embedImage()}}">
+<meta property="og:image" content="{{ safe_url(GameserverApp\Helpers\SiteHelper::embedImage(), '') }}">
 
 <meta name="description" content="{{$page['description'] ?? GameserverApp\Helpers\SiteHelper::seoDescription()}}">
 
@@ -29,12 +29,12 @@
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href='{{GameserverApp\Helpers\SiteHelper::googleFontsUrl()}}' rel='stylesheet' type='text/css'>
+<link href='{{ safe_url(GameserverApp\Helpers\SiteHelper::googleFontsUrl(), '') }}' rel='stylesheet' type='text/css'>
 
 <link rel="stylesheet" type="text/css" href="{{ mix('css/style.css') }}">
 
 @if(!is_null(GameserverApp\Helpers\SiteHelper::customCssUrl()) and !empty(GameserverApp\Helpers\SiteHelper::customCssUrl()) )
-    <link rel="stylesheet" type="text/css" href="{{ GameserverApp\Helpers\SiteHelper::customCssUrl() }}">
+    <link rel="stylesheet" type="text/css" href="{{ safe_url(GameserverApp\Helpers\SiteHelper::customCssUrl(), '') }}">
 @endif
 
 <style rel="stylesheet" type="text/css">
@@ -89,7 +89,7 @@
         }
 
         .navbar-brand h1 {
-            background-image:url({{GameserverApp\Helpers\SiteHelper::logo()}});
+            background-image:url({{ safe_url(GameserverApp\Helpers\SiteHelper::logo(), '') }});
             background-repeat:no-repeat;
             background-size: contain;
             width: 200px;
@@ -101,7 +101,7 @@
 
 
     @if(!is_null(GameserverApp\Helpers\SiteHelper::customCss()) and !empty(GameserverApp\Helpers\SiteHelper::customCss()) )
-        {!! GameserverApp\Helpers\SiteHelper::customCss() !!}
+        {!! sanitize_custom_css(GameserverApp\Helpers\SiteHelper::customCss()) !!}
     @endif
 </style>
 
@@ -122,8 +122,8 @@ $gaIds = GameserverApp\Helpers\SiteHelper::googleAnalyticsId();
     @if(substr($firstId, 0, 2) == 'G-')
 
         <!-- Google tag (gtag.js) -->
-        <script async src="https://www.googletagmanager.com/gtag/js?id={{$firstId}}"></script>
-        <script>
+        <script nonce="{{ csp_nonce() }}" async src="https://www.googletagmanager.com/gtag/js?id={{$firstId}}"></script>
+        <script nonce="{{ csp_nonce() }}">
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
             gtag('js', new Date());
@@ -131,7 +131,7 @@ $gaIds = GameserverApp\Helpers\SiteHelper::googleAnalyticsId();
             gtag('config', '{{$firstId}}');
         </script>
     @else
-        <script>
+        <script nonce="{{ csp_nonce() }}">
             (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
                 (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
                 m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)

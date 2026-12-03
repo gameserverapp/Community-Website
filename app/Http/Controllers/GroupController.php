@@ -96,14 +96,7 @@ class GroupController extends Controller
             'auth' => true
         ]);
 
-        if(
-            !auth()->check() or
-            !auth()->user()->isGroupMember($group) or
-            (
-                !$group->isOwner(auth()->user()) and
-                !$group->isAdmin(auth()->user())
-            )
-        ) {
+        if (!$this->isAuthorizedGroupManager($group)) {
             return view('pages.v3.group.restricted', [
                 'group' => $group
             ]);
@@ -174,7 +167,14 @@ class GroupController extends Controller
             return view('pages.v1.tribe.disabled');
         }
 
-        $group = $this->api->group($id);
+        $group = $this->api->group($id, [
+            'settings' => true,
+            'auth' => true
+        ]);
+
+        if (!$this->isAuthorizedGroupManager($group)) {
+            abort(403);
+        }
 
         try {
             $this->api->saveGroupSettings(
@@ -202,7 +202,14 @@ class GroupController extends Controller
             return view('pages.v1.tribe.disabled');
         }
 
-        $group = $this->api->group($id);
+        $group = $this->api->group($id, [
+            'settings' => true,
+            'auth' => true
+        ]);
+
+        if (!$this->isAuthorizedGroupManager($group)) {
+            abort(403);
+        }
 
         $files = ['logo', 'background'];
 
@@ -275,5 +282,15 @@ class GroupController extends Controller
         }
 
         return redirect(route('group.discord.status', ['uuid' => $group->id, 'status' => 'disconnected']));
+    }
+
+    private function isAuthorizedGroupManager($group)
+    {
+        return auth()->check() &&
+            auth()->user()->isGroupMember($group) &&
+            (
+                $group->isOwner(auth()->user()) ||
+                $group->isAdmin(auth()->user())
+            );
     }
 }

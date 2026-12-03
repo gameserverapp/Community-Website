@@ -54,7 +54,7 @@
                                 }
                                 ?>
 
-                                <select name="theme" onchange="submit();">
+                                <select name="theme" data-auto-submit="1">
                                     <option @if($overrideCookie === '0') selected @endif value="0">- Inherit from settings -</option>
 
                                     @foreach(themes() as $dir)
@@ -72,5 +72,5 @@
 
 </footer>
 
-<script async src="https://use.fontawesome.com/e8189963c5.js"></script>
-<script type="text/javascript" src="{{ mix('js/bundle.js') }}"></script>
+<script nonce="{{ csp_nonce() }}" async src="https://use.fontawesome.com/e8189963c5.js"></script>
+<script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ mix('js/bundle.js') }}"></script>

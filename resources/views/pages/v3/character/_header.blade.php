@@ -229,12 +229,12 @@ use GameserverApp\Helpers\SiteHelper;
                     auth()->user()->characterOnServer($character->server)
                 ) {
                     $dropdown[] = [
-                        'title' => 'Invite <u>' . $character->name() . '</u> to <u>' . auth()->user()->characterOnServer($character->server)->groupForServer($character->server)->name . '</u>',
+                        'title' => 'Invite <u>' . e($character->name()) . '</u> to <u>' . e(auth()->user()->characterOnServer($character->server)->groupForServer($character->server)->name) . '</u>',
                         'route' => route('message.create', $character->user->id)
                     ];
                 } else {
                     $dropdown[] = [
-                        'title' => 'Start group on <u>' . $character->server->name() . '</u>',
+                        'title' => 'Start group on <u>' . e($character->server->name()) . '</u>',
                         'route' => route('message.create', $character->user->id)
                     ];
                 }

@@ -5,9 +5,10 @@ use GameserverApp\Helpers\SiteHelper;
 ?>
 
 @foreach(SiteHelper::customMenuItems() as $item)
+    <?php $itemUrl = safe_url($item->url); ?>
     <li class="@if(isset($item->children) and is_array($item->children) and count($item->children)) has_child @endif">
-        <a href="{{$item->url}}" @if($item->new_window) target="_blank"
-           @endif class="{{ '/' . request()->path() == $item->url ? 'active' : '' }}">
+        <a href="{{ $itemUrl }}" @if($item->new_window) target="_blank" rel="noopener noreferrer"
+           @endif class="{{ '/' . request()->path() == $itemUrl ? 'active' : '' }}">
             {{$item->title}}
         </a>
 
@@ -18,9 +19,10 @@ use GameserverApp\Helpers\SiteHelper;
         )
             <ul class="submenu dropdown-menu">
                 @foreach($item->children as $child)
+                    <?php $childUrl = safe_url($child->url); ?>
                     <li class="@if(isset($child->children) and is_array($child->children) and count($child->children)) has_child @endif">
-                        <a href="{{$child->url}}" @if($child->new_window) target="_blank"
-                           @endif class="{{ '/' . request()->path() == $child->url ? 'active' : '' }}">
+                        <a href="{{ $childUrl }}" @if($child->new_window) target="_blank" rel="noopener noreferrer"
+                           @endif class="{{ '/' . request()->path() == $childUrl ? 'active' : '' }}">
                             {{$child->title}}
                         </a>
 
@@ -31,9 +33,10 @@ use GameserverApp\Helpers\SiteHelper;
                         )
                             <ul class="submenu dropdown-menu">
                                 @foreach($child->children as $grandchild)
+                                    <?php $grandchildUrl = safe_url($grandchild->url); ?>
                                     <li>
-                                        <a href="{{$grandchild->url}}" @if($grandchild->new_window) target="_blank"
-                                           @endif class="{{ '/' . request()->path() == $grandchild->url ? 'active' : '' }}">
+                                        <a href="{{ $grandchildUrl }}" @if($grandchild->new_window) target="_blank" rel="noopener noreferrer"
+                                           @endif class="{{ '/' . request()->path() == $grandchildUrl ? 'active' : '' }}">
                                             {{$grandchild->title}}
                                         </a>
                                     </li>

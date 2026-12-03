@@ -77,7 +77,7 @@
                 <h3>Updating the site...</h3>
                 <div class="small">Page will automatically reload when update is done (50 sec).</div>
                 <div id="_giphy_tv"></div>
-                <script>
+                <script nonce="{{ csp_nonce() }}">
                     var _giphy_tv_tag="cat";
                     var g = document.createElement('script'); g.type = 'text/javascript'; g.async = true;
                     g.src = ('https:' == document.location.protocol ? 'https://' : 'http://') + 'giphy.com/static/js/widgets/tv.js';

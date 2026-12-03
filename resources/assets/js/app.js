@@ -453,3 +453,61 @@ function collectionChildFilter() {
         }
     });
 }
+
+$(document).on('click', '[data-disabled-link="1"]', function (event) {
+    event.preventDefault();
+});
+
+$(document).on('click', '[data-post-form]', function (event) {
+    event.preventDefault();
+
+    if (this.dataset.submitting) {
+        return;
+    }
+
+    this.dataset.submitting = '1';
+
+    if (this.parentElement) {
+        this.parentElement.classList.add('disabled');
+    }
+
+    var form = document.getElementById(this.dataset.postForm);
+    if (form) {
+        form.submit();
+    }
+});
+
+$(document).on('change', '[data-auto-submit="1"]', function () {
+    if (this.form) {
+        this.form.submit();
+    }
+});
+
+$(document).on('change', '[data-navigate-on-change="1"]', function () {
+    if (this.value) {
+        window.location.href = this.value;
+    }
+});
+
+$(document).on('change', '[data-quantity-url]', function () {
+    var quantity = parseInt(this.value, 10);
+    if (!isNaN(quantity) && this.dataset.quantityUrl) {
+        window.location.href = this.dataset.quantityUrl + '?quantity=' + quantity;
+    }
+});
+
+$(document).on('click', '[data-submit-form]', function () {
+    var form = document.getElementById(this.dataset.submitForm);
+    if (form) {
+        $(form).submit();
+    }
+});
+
+$(document).on('click', '[data-ga-event]', function () {
+    if (typeof window.ga === 'function' && this.dataset.gaEvent) {
+        var parts = this.dataset.gaEvent.split('|');
+        if (parts.length >= 3) {
+            window.ga('send', 'event', parts[0], parts[1], parts[2]);
+        }
+    }
+});

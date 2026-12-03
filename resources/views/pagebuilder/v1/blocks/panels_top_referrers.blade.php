@@ -1,5 +1,5 @@
 @component('partials.v3.frame', [
-    'title' => '<i class="fa fa-users"></i> Top referrers',
+    'title' => '<i class="fa fa-users"></i> Top ambassadors',
     'class' => 'no-padding center-title no-bottom-margin',
     'content_style' => 'min-height: 300px;'
 ])

@@ -303,5 +303,9 @@ function sanitize_custom_css($css)
         return '';
     }
 
-    return preg_replace('/<\s*\/\s*style/i', '', $css);
+    do {
+        $css = preg_replace('/<\s*\/\s*style/i', '', $css, -1, $count);
+    } while ($count > 0 && is_string($css));
+
+    return is_string($css) ? $css : '';
 }

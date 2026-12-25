@@ -824,14 +824,28 @@ class Client
 
     public function stats($model, $type, $id = false)
     {
-        if ($model == 'tribe') {
+        if ($model === 'tribe') {
             $model = 'group';
         }
 
-        if (! $id) {
-            $url = $model . '/stats/' . $type;
+        $allowedModels = ['domain', 'cluster', 'server', 'character', 'group'];
+
+        if (! in_array($model, $allowedModels, true)) {
+            throw new \InvalidArgumentException('Invalid stats model');
+        }
+
+        if (! is_string($type) || ! preg_match('/^[a-z0-9-]+$/', $type)) {
+            throw new \InvalidArgumentException('Invalid stats type');
+        }
+
+        if ($id !== false && $id !== null && $id !== '') {
+            if (! is_scalar($id) || ! preg_match('/^[a-zA-Z0-9-]+$/', (string) $id)) {
+                throw new \InvalidArgumentException('Invalid stats id');
+            }
+
+            $url = $model . '/' . rawurlencode((string) $id) . '/stats/' . rawurlencode($type);
         } else {
-            $url = $model . '/' . $id . '/stats/' . $type;
+            $url = $model . '/stats/' . rawurlencode($type);
         }
 
         $stat = $this->api()->guestRequest('get', $url);

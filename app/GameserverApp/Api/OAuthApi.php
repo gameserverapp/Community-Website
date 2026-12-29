@@ -236,10 +236,6 @@ class OAuthApi
                             Cookie::queue(
                                 Cookie::forget(OAuthApi::TOKEN_COOKIE_NAME, '/', null)
                             );
-
-                            if (strtolower($method) === 'get' && $uri !== 'user/me') {
-                                return self::guestRequest($method, $uri, $options, $cache ? $cache / 60 : $cache);
-                            }
                         }
                     }
 

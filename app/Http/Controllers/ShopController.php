@@ -49,8 +49,6 @@ class ShopController extends Controller
             'page' => 'nullable|integer',
         ]);
 
-        $packs = [];
-
         try {
             $packs = $this->client->shopItems(route('shop.index'), []);
         } catch (ClientException $e) {
@@ -63,8 +61,6 @@ class ShopController extends Controller
             if($e->getCode() == 403) {
                 return redirectBackWithAlert('Illegal action.', 'danger');
             }
-
-            Bugsnag::notifyException($e);
         }
 
         $clusters = false;

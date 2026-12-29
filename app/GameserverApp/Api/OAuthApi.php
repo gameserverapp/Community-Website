@@ -227,6 +227,22 @@ class OAuthApi
                         throw new NotFoundHttpException($e);
                     }
 
+                    if ($e->getCode() == 401 && self::hasAuthCookies()) {
+                        $response = json_decode($e->getResponse()->getBody());
+
+                        if (isset($response->error) && $response->error === 'Invalid token') {
+                            request()->cookies->remove(self::TOKEN_COOKIE_NAME);
+
+                            Cookie::queue(
+                                Cookie::forget(OAuthApi::TOKEN_COOKIE_NAME, '/', null)
+                            );
+
+                            if (strtolower($method) === 'get' && $uri !== 'user/me') {
+                                return self::guestRequest($method, $uri, $options, $cache ? $cache / 60 : $cache);
+                            }
+                        }
+                    }
+
                     throw $e;
                 } catch (ServerException $e) {
                     if ($e->getCode() == 503) {
@@ -266,12 +282,19 @@ class OAuthApi
             self::getHeaders($auth)
         ]);
 
+        self::oldCache()->forget($cacheKey . '_old');
+
         return self::cache()->forget($cacheKey);
     }
 
     public static function clearAllCache()
     {
-        return self::cache()->flush();
+        Cache::store('array')->forget('domain-settings');
+
+        $flushed = self::cache()->flush();
+        $oldFlushed = self::oldCache()->flush();
+
+        return $flushed && $oldFlushed;
     }
 
     public static function logout()
